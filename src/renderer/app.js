@@ -315,6 +315,7 @@ function renderDevices() {
   const online = !!snap;
   const shown = online ? snap : headsetReconnecting ? lastSnap : null;
   const headset = {
+    detected: Boolean(online || headsetReconnecting || offlineInfo?.reason === 'permission' || offlineInfo?.reason === 'unresponsive'),
     name: shown?.device.name || 'A50 X',
     status: online ? 'Connected' : headsetReconnecting ? 'Reconnecting…' : OFFLINE_STATUS[offlineInfo?.reason] ?? 'Connecting…',
     dot: online ? 'on' : 'wait',
@@ -323,15 +324,23 @@ function renderDevices() {
     dimBattery: !online,
     art: headsetArt('thumb', { glow: false, lit: online, small: true }),
   };
+  const visible = [
+    ['headset', headset],
+    ['mouse', mouse.card()],
+    ['camera', camera.card()],
+  ].filter(([, card]) => card.detected);
+  if (visible.length > 0 && !visible.some(([id]) => id === device)) {
+    selectDevice(visible[0][0]);
+    return;
+  }
   const host = $('#devices');
-  const cards = { mouse: mouse.card(), camera: camera.card() };
   // Rebuilt only when it changes: the headset reports often (its volume wheel), and a rebuild
   // between pressing and releasing would lose the click.
-  const sig = JSON.stringify([device, headset, cards]);
+  const sig = JSON.stringify([device, visible]);
   if (sig === devicesSig) return;
   devicesSig = sig;
   const focused = host.contains(document.activeElement) ? document.activeElement.dataset.device : null;
-  host.replaceChildren(deviceEntry('headset', headset), deviceEntry('mouse', cards.mouse), deviceEntry('camera', cards.camera));
+  host.replaceChildren(...visible.map(([id, card]) => deviceEntry(id, card)));
   if (focused) host.querySelector(`[data-device="${focused}"]`)?.focus();
 }
 

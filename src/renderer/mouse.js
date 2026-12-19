@@ -723,6 +723,7 @@ export function createMouse({ changed }) {
         : !res ? 'Connecting…'
           : { 'not-found': 'Searching…', permission: 'No access', asleep: 'Asleep', error: 'Not connected' }[res.asleep ? 'asleep' : res.offline?.reason ?? (res.error ? 'error' : '')] ?? 'Not connected';
       return {
+        detected: Boolean(snap || res?.asleep || res?.offline?.reason === 'permission' || res?.offline?.reason === 'asleep'),
         name: snap?.device.name ?? 'G502 X PLUS',
         status,
         dot: snap && !res?.asleep ? 'on' : 'wait',

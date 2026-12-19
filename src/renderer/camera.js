@@ -298,6 +298,7 @@ export function createCamera({ changed }) {
       const status = snap ? 'Connected' : !res ? 'Connecting…'
         : restarting ? 'Restarting…' : { 'not-found': 'Searching…', permission: 'No access', error: 'Not connected' }[res.offline?.reason ?? (res.error ? 'error' : '')] ?? 'Not connected';
       return {
+        detected: Boolean(snap || restarting || res?.offline?.reason === 'permission'),
         name: 'MX Brio',
         status,
         dot: snap ? 'on' : 'wait',
