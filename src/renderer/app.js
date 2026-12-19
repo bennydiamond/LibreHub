@@ -329,8 +329,9 @@ function renderDevices() {
     ['mouse', mouse.card()],
     ['camera', camera.card()],
   ].filter(([, card]) => card.detected);
-  if (visible.length > 0 && !visible.some(([id]) => id === device)) {
-    selectDevice(visible[0][0]);
+  const fallback = visible[0]?.[0] ?? 'headset';
+  if (device !== fallback && !visible.some(([id]) => id === device)) {
+    selectDevice(fallback);
     return;
   }
   const host = $('#devices');
@@ -1270,9 +1271,9 @@ function offlineView(info) {
     case 'error':
       return box('Couldn’t connect', info.error ?? 'Something went wrong talking to the base station.', searching);
     default:
-      return box('Connect your A50 X',
-        'Plug the base station into this computer with USB. Settings travel through the base station, so the headset’s Bluetooth link alone isn’t enough.',
-        searching);
+      return box('Connect a supported device',
+        'Plug in a supported Logitech headset, mouse receiver, or webcam over USB.',
+        el('div', { class: 'status' }, el('span', { class: 'spinner' }), 'Looking for a supported device'));
   }
 }
 
